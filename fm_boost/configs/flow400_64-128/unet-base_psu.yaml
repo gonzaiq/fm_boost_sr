@@ -1,0 +1,73 @@
+model:
+  target: fmboost.trainer.TrainerFMBoost
+  params:
+    low_res_size: 512
+    high_res_size: 1024
+    # ------------------------ context & conditioning
+    upsampling_mode: psu
+    upsampling_mode_context: psu
+    upsampling_mode_ca_context: identity
+    start_from_noise: False
+    noising_step: 400
+    concat_context: True
+    ca_context: False
+    # ------------------------ Flow matching model
+    fm_cfg:
+      target: fmboost.flow.FlowModel
+      params:
+        schedule: linear
+        net_cfg:
+          target: fmboost.models.unet.model.EfficientUNet
+          params:
+            in_channels: ... YOUR CODE GOES HERE ...
+            model_channels: 128
+            out_channels: ... YOUR CODE GOES HERE ...
+            num_res_blocks: 3
+            channel_mult: [1, 2, 4, 8]
+            attention_resolutions: [8, 16]
+            dropout: 0.0
+            conv_resample: True
+            dim_head: 64
+            num_heads: 4
+            use_linear_attn: False
+            use_scale_shift_norm: True
+            pool_factor: -1
+    # ------------------------ first stage (KL-Autoencoder from LDM)
+    scale_factor: 0.18215
+    first_stage_cfg:
+      target: fmboost.kl_autoencoder.AutoencoderKL
+      params:
+        ckpt_path: checkpoints/sd_ae.ckpt
+    # ------------------------ training parameters
+    lr: 3e-5
+    weight_decay: 0.0
+    # lr_scheduler_cfg: ...         # set LR scheduler if wanted
+    ema_rate: 0.999
+    ema_update_every: 1             # EMA update frequency
+    ema_update_after_step: 1000     # warmup steps without EMA
+    use_ema_for_sampling: True      # whether to use EMA model for sampling
+
+
+data: ... YOUR CODE GOES HERE ... (Do not forget to normalize the images to [-1, 1])
+
+
+train:
+  # checkpointing
+  checkpoint_callback_params:   # filename refers to number of gradient updates
+    every_n_train_steps: 10000  # gradient update steps
+    save_top_k: -1              # needs to be -1, otherwise it overwrites
+    verbose: True
+    save_last: True
+    auto_insert_metric_name: False
+  trainer_params:
+    max_epochs: -1
+    num_sanity_val_steps: 1
+    accumulate_grad_batches: 1
+    log_every_n_steps: 50       # gradient update steps
+    limit_val_batches: 2
+    val_check_interval: 1000    # steps, regardless of gradient accumulation
+    precision: bf16-mixed
+  callbacks:
+    - target: pytorch_lightning.callbacks.LearningRateMonitor
+      params:
+        logging_interval: 'step'

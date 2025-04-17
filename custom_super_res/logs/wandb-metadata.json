@@ -1,0 +1,53 @@
+{
+  "os":  "Linux-5.15.0-1075-aws-x86_64-with-glibc2.31",
+  "python":  "CPython 3.10.10",
+  "startedAt":  "2025-02-07T23:28:01.919246Z",
+  "args":  [
+    "--config",
+    "configs/unet-base_psu_custom.yaml",
+    "--name",
+    "gonzalo-quintana",
+    "--use_wandb",
+    "--project_name",
+    "full_ft",
+    "--name",
+    "full_ft_bs_16_ups_512"
+  ],
+  "program":  "/teamspace/studios/this_studio/jasper-research-rs-technical-challenge/custom_super_res/src/train.py",
+  "codePath":  "custom_super_res/src/train.py",
+  "git":  {
+    "remote":  "https://github.com/benjaminaubin/jasper-research-rs-technical-challenge.git",
+    "commit":  "6cfe8e8d55039785863dc1e94607b5efc921247f"
+  },
+  "email":  "gonzalo.inaki.quintana@gmail.com",
+  "root":  "logs/full_ft_bs_16_ups_512_2025-02-07-23-27-57",
+  "host":  "ip-10-192-10-25",
+  "executable":  "/home/zeus/miniconda3/envs/cloudspace/bin/python",
+  "codePathLocal":  "src/train.py",
+  "cpu_count":  8,
+  "cpu_count_logical":  16,
+  "gpu":  "NVIDIA L40S",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "589427720192",
+      "used":  "159132340224"
+    }
+  },
+  "memory":  {
+    "total":  "133270265856"
+  },
+  "cpu":  {
+    "count":  8,
+    "countLogical":  16
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA L40S",
+      "memoryTotal":  "48305799168",
+      "cudaCores":  18176,
+      "architecture":  "Ada"
+    }
+  ],
+  "cudaVersion":  "12.2"
+}

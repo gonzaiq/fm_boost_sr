@@ -1,0 +1,164 @@
+model:
+  target: fmboost.trainer.TrainerFMBoost
+  params:
+    low_res_size: 128
+    high_res_size: 512
+    upsampling_mode: psu
+    upsampling_mode_context: psu
+    upsampling_mode_ca_context: identity
+    start_from_noise: false
+    noising_step: 400
+    concat_context: true
+    ca_context: false
+    fm_cfg:
+      target: fmboost.flow.FlowModel
+      params:
+        schedule: linear
+        net_cfg:
+          target: fmboost.models.unet.model.EfficientUNet
+          params:
+            in_channels: 8
+            model_channels: 128
+            out_channels: 4
+            num_res_blocks: 3
+            channel_mult:
+            - 1
+            - 2
+            - 4
+            - 8
+            attention_resolutions:
+            - 8
+            - 16
+            dropout: 0.0
+            conv_resample: true
+            dim_head: 64
+            num_heads: 4
+            use_linear_attn: false
+            use_scale_shift_norm: true
+            pool_factor: -1
+    scale_factor: 0.18215
+    first_stage_cfg:
+      target: fmboost.kl_autoencoder.AutoencoderKL
+      params:
+        ckpt_path: ../fm_boost/checkpoints/sd_ae.ckpt
+    lr: 3.0e-05
+    weight_decay: 0.0
+    ema_rate: 0.999
+    ema_update_every: 1
+    ema_update_after_step: 1000
+    use_ema_for_sampling: true
+    metric_tracker_cfg:
+      target: custom_super_res.src.metrics.MetricTracker
+      params:
+        patch_fid_flag: true
+        ssim_flag: true
+        psnr_flag: true
+        n_patches: 10
+        patch_size: 128
+data:
+  name: LSUN-church_outdoor
+  target: fmboost.dataloader.DataModuleFromConfig
+  params:
+    batch_size: 16
+    val_batch_size: 16
+    train:
+      target: custom_super_res.src.dataset.CustomDataset
+      params:
+        image_dir: ../data/LSUN-church_outdoor
+        image_names_fname: ../data/LSUN-church_outdoor/train.csv
+        image_size: 512
+        subset_percentage: 1.0
+    validation:
+      target: custom_super_res.src.dataset.CustomDataset
+      params:
+        image_dir: ../data/LSUN-church_outdoor
+        image_names_fname: ../data/LSUN-church_outdoor/valid.csv
+        image_size: 512
+        subset_percentage: 1.0
+    test:
+      target: custom_super_res.src.dataset.CustomDataset
+      params:
+        image_dir: ../data/LSUN-church_outdoor
+        image_names_fname: ../data/LSUN-church_outdoor/test.csv
+        image_size: 512
+        subset_percentage: 1.0
+    shuffle_validation: false
+    num_workers: 4
+train:
+  checkpoint_callback_params:
+    every_n_train_steps: 0
+    save_top_k: 1
+    verbose: true
+    save_last: false
+    every_n_epochs: 1
+    auto_insert_metric_name: false
+    monitor: val/ssim
+  trainer_params:
+    max_epochs: -1
+    num_sanity_val_steps: 1
+    accumulate_grad_batches: 1
+    log_every_n_steps: 50
+    limit_val_batches: 2
+    val_check_interval: 1000
+    precision: bf16-mixed
+  callbacks:
+  - target: pytorch_lightning.callbacks.LearningRateMonitor
+    params:
+      logging_interval: step
+fm_cfg:
+  target: fmboost.flow.FlowModel
+  params:
+    schedule: linear
+    net_cfg:
+      target: fmboost.models.unet.model.EfficientUNet
+      params:
+        in_channels: 8
+        model_channels: 128
+        out_channels: 4
+        num_res_blocks: 3
+        channel_mult:
+        - 1
+        - 2
+        - 4
+        - 8
+        attention_resolutions:
+        - 8
+        - 16
+        dropout: 0.0
+        conv_resample: true
+        dim_head: 64
+        num_heads: 4
+        use_linear_attn: false
+        use_scale_shift_norm: true
+        pool_factor: -1
+low_res_size: 128
+high_res_size: 512
+upsampling_mode: psu
+upsampling_mode_context: psu
+upsampling_mode_ca_context: identity
+start_from_noise: false
+noising_step: 400
+concat_context: true
+ca_context: false
+first_stage_cfg:
+  target: fmboost.kl_autoencoder.AutoencoderKL
+  params:
+    ckpt_path: ../fm_boost/checkpoints/sd_ae.ckpt
+scale_factor: 0.18215
+lr: 3.0e-05
+weight_decay: 0.0
+n_images_to_vis: 16
+ema_rate: 0.999
+ema_update_every: 1
+ema_update_after_step: 1000
+use_ema_for_sampling: true
+metric_tracker_cfg:
+  target: custom_super_res.src.metrics.MetricTracker
+  params:
+    patch_fid_flag: true
+    ssim_flag: true
+    psnr_flag: true
+    n_patches: 10
+    patch_size: 128
+lr_scheduler_cfg: null
+log_grad_norm: false
